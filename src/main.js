@@ -8,6 +8,9 @@ const board_height = 30
 canvas.width = block_sice * board_width
 canvas.height = block_sice * board_height
 
+let score = 0
+const scoreText = document.getElementById('score')
+
 const piece = {
   position: {x: 5, y: 5},
   shape: [
@@ -15,6 +18,34 @@ const piece = {
     [1, 1]
   ]
 }
+
+const pieces = [
+  [
+    [1, 1],
+    [1, 1],
+  ],
+
+  [
+    [1, 1, 1, 1],
+  ],
+
+  [
+    [0, 1, 0],
+    [1, 1, 1],
+  ],
+
+  [
+    [1, 1, 0],
+    [0, 1, 1]
+  ],
+
+  [
+    [1, 0],
+    [1, 0],
+    [1, 1]
+
+  ]
+]
 
 const board = [
   [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -61,9 +92,16 @@ function update(time = 0) {
   if (dropCounter > 1000) {
     piece.position.y++
     dropCounter = 0
+
+    if (checkCollision()) {
+      piece.position.y--
+      solidifyPiece()
+      removeRows()
+    }
   }
 
   draw()
+  
   requestAnimationFrame(update)
 }
 
@@ -92,6 +130,8 @@ function draw() {
       }
     })
   })
+
+  scoreText.textContent = score * 10
 }
 
 function checkCollision() {
@@ -114,8 +154,16 @@ function solidifyPiece() {
     })
   })
 
+  piece.shape = pieces[Math.floor(Math.random() * pieces.length)]
+
   piece.position.x = 0
   piece.position.y = 0
+
+  if (checkCollision()) {
+    window.alert('Game Over!')
+    board.forEach((row) => row.fill(0))
+    window.location.reload()
+  }
 }
 
 function removeRows() {
@@ -131,6 +179,7 @@ function removeRows() {
     board.splice(y, 1)
     const newRow = Array(board_width).fill(0)
     board.unshift(newRow)
+    score++
   })
 }
 
@@ -154,6 +203,25 @@ document.addEventListener('keydown', (e) => {
         piece.position.y--
         solidifyPiece()
         removeRows()
+      }
+    break
+    case 'ArrowUp': 
+      const rotated = []
+
+      for (let i = 0; i < piece.shape[0].length; i++) {
+        const row = []
+
+        for (let j = piece.shape.length - 1; j >= 0; j--) {
+          row.push(piece.shape[j][i])
+        }
+
+        rotated.push(row)
+      }
+
+      const previousShape = piece.shape
+      piece.shape = rotated
+      if (checkCollision()) {
+        piece.shape = previousShape
       }
     break
   }
